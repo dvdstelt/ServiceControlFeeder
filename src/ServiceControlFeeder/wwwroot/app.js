@@ -62,6 +62,7 @@ function setRunning(value) {
   btn.textContent = value ? "Stop feed" : "Start feed";
   btn.classList.toggle("running", value);
   btn.classList.toggle("stopped", !value);
+  $("stoppedBanner").classList.toggle("hidden", value);
 }
 
 // ---- endpoint cards ----

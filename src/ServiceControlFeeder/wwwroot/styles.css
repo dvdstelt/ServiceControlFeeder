@@ -75,6 +75,19 @@ body {
 
 main { padding: 24px; max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
 
+.banner-stopped {
+  display: flex; align-items: center; gap: 12px;
+  background: rgba(210, 153, 34, .1);
+  border: 1px solid var(--warn);
+  color: var(--warn);
+  border-radius: 12px;
+  padding: 14px 18px;
+  font-size: 14px;
+}
+.banner-stopped strong { color: var(--text); }
+.banner-stopped .banner-icon { font-size: 18px; }
+.banner-stopped.hidden { display: none; }
+
 .totals {
   display: grid;
   grid-template-columns: repeat(3, 160px) 1fr;

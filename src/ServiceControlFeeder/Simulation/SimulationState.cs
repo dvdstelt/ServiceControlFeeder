@@ -31,8 +31,12 @@ public sealed class SimulationState
         }
     }
 
-    /// <summary>Master switch for the continuous feed.</summary>
-    public volatile bool Running = true;
+    /// <summary>
+    /// Master switch for the continuous feed. Starts paused so connecting to a
+    /// broker never silently begins generating traffic; the dashboard shows a
+    /// banner until the feed is started.
+    /// </summary>
+    public volatile bool Running;
 
     /// <summary>Configured transport name, for display only.</summary>
     public string Transport { get; }
