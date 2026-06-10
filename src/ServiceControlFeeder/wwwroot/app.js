@@ -78,6 +78,7 @@ function buildEndpointCard(ep) {
       <span class="c-ok">▲ <span data-c="processed">0</span></span>
       <span class="c-bad">✖ <span data-c="failed">0</span></span>
       <span>Σ <span data-c="sent">0</span> sent</span>
+      <span class="info-icon" tabindex="0" data-tip="▲ processed successfully by this endpoint&#10;✖ failed and moved to the error queue&#10;Σ sent to this endpoint by the load generator&#10;&#10;Processed can exceed Σ: messages the saga sends between endpoints (e.g. ProcessPayment, SendInvoice) are handled here but not counted as generator sends.">i</span>
     </div>
     <div class="instances-row">
       <span class="instances-label">Instances</span>
