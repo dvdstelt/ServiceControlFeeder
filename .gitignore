@@ -1,0 +1,18 @@
+## .NET build output
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+*.user
+
+## Rider / VS
+.idea/
+.vs/
+
+## NServiceBus license (do not commit)
+license.xml
+*.nslicense
+
+## OS
+.DS_Store
+Thumbs.db

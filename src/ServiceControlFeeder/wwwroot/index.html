@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ServiceControl Feeder</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">SC</span>
+      <div>
+        <h1>ServiceControl Feeder</h1>
+        <span class="subtitle">Audit · Error · Monitoring traffic generator</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="badge" id="transportBadge">transport</span>
+      <span class="badge conn" id="connBadge">connecting…</span>
+      <button id="runToggle" class="btn btn-run">Start feed</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="totals">
+      <div class="stat">
+        <span class="stat-label">Sent / sec</span>
+        <span class="stat-value" id="sentRate">0</span>
+        <span class="stat-sub" id="sentTotal">0 total</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Processed / sec</span>
+        <span class="stat-value ok" id="processedRate">0</span>
+        <span class="stat-sub" id="processedTotal">0 total</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Failed / sec</span>
+        <span class="stat-value bad" id="failedRate">0</span>
+        <span class="stat-sub" id="failedTotal">0 total</span>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="chart" height="90"></canvas>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Endpoints</h2>
+      <div class="endpoints" id="endpoints"></div>
+    </section>
+
+    <section class="panel flood">
+      <h2>Flood test</h2>
+      <p class="hint">Blast one endpoint with a burst of audit or error messages. Useful for stress-testing ServiceControl ingestion.</p>
+      <div class="flood-controls">
+        <label>Kind
+          <select id="floodKind">
+            <option value="audit">Audit</option>
+            <option value="error">Error</option>
+          </select>
+        </label>
+        <label>Endpoint
+          <select id="floodEndpoint"></select>
+        </label>
+        <label>Count
+          <input type="number" id="floodCount" value="10000" min="1" />
+        </label>
+        <label>Rate /sec (0 = max)
+          <input type="number" id="floodRate" value="0" min="0" />
+        </label>
+        <button id="floodStart" class="btn btn-flood">Start flood</button>
+      </div>
+      <div class="flood-status" id="floodStatus">Idle</div>
+      <div class="progress"><div class="progress-bar" id="floodBar"></div></div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@microsoft/signalr@8.0.7/dist/browser/signalr.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

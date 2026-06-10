@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>ServiceControlFeeder</RootNamespace>
+    <AssemblyName>ServiceControlFeeder</AssemblyName>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- NServiceBus 10 deprecates self-hosting (Endpoint.Start) in favour of the
+         generic-host integration. We deliberately self-host several endpoints in
+         one process, so silence that specific obsolete warning. -->
+    <NoWarn>$(NoWarn);CS0618</NoWarn>
+    <UserSecretsId>6531e9b0-0b35-46c4-8606-c1d43c025e16</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Use the modern deterministic host-identifier algorithm. Safe here because
+         this is a fresh tool with no pre-existing monitoring entries to duplicate. -->
+    <RuntimeHostConfigurationOption Include="NServiceBus.Core.Hosting.UseV2DeterministicGuid" Value="true" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NServiceBus" Version="10.2.5" />
+    <PackageReference Include="NServiceBus.Metrics" Version="6.0.1" />
+    <PackageReference Include="NServiceBus.Metrics.ServiceControl" Version="6.0.1" />
+    <PackageReference Include="NServiceBus.SagaAudit" Version="6.0.1" />
+    <PackageReference Include="NServiceBus.Persistence.NonDurable" Version="3.0.1" />
+
+    <!-- Transports. RabbitMQ is the default; the others are referenced so the
+         transport can be switched purely through configuration. -->
+    <PackageReference Include="NServiceBus.RabbitMQ" Version="11.2.1" />
+    <PackageReference Include="NServiceBus.Transport.SqlServer" Version="9.0.1" />
+    <PackageReference Include="NServiceBus.Transport.AzureServiceBus" Version="6.3.0" />
+    <PackageReference Include="NServiceBus.AmazonSQS" Version="9.0.1" />
+    <PackageReference Include="NServiceBus.Transport.AzureStorageQueues" Version="14.0.1" />
+  </ItemGroup>
+
+</Project>

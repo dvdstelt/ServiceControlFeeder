@@ -1,0 +1,186 @@
+:root {
+  --bg: #0f1419;
+  --panel: #171d26;
+  --panel-2: #1e2632;
+  --border: #2a3441;
+  --text: #e6edf3;
+  --muted: #8b98a9;
+  --accent: #4f9cf9;
+  --ok: #3fb950;
+  --bad: #f85149;
+  --warn: #d29922;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 24px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.brand { display: flex; align-items: center; gap: 14px; }
+.logo {
+  width: 40px; height: 40px;
+  display: grid; place-items: center;
+  background: var(--accent);
+  color: #fff; font-weight: 700;
+  border-radius: 10px;
+}
+.brand h1 { font-size: 18px; margin: 0; }
+.subtitle { font-size: 12px; color: var(--muted); }
+
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+
+.badge {
+  font-size: 12px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+.badge.conn.up { color: var(--ok); border-color: var(--ok); }
+.badge.conn.down { color: var(--bad); border-color: var(--bad); }
+
+.btn {
+  border: none;
+  border-radius: 8px;
+  padding: 9px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  color: #fff;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  transition: background .15s, opacity .15s;
+}
+.btn:hover { opacity: .9; }
+.btn-run.running { background: var(--bad); border-color: var(--bad); }
+.btn-run.stopped { background: var(--ok); border-color: var(--ok); }
+.btn-flood { background: var(--warn); border-color: var(--warn); color: #1a1205; }
+
+main { padding: 24px; max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+
+.totals {
+  display: grid;
+  grid-template-columns: repeat(3, 160px) 1fr;
+  gap: 16px;
+  align-items: stretch;
+}
+.stat {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.stat-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.stat-value { font-size: 32px; font-weight: 700; }
+.stat-value.ok { color: var(--ok); }
+.stat-value.bad { color: var(--bad); }
+.stat-sub { font-size: 12px; color: var(--muted); }
+.chart-wrap { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+}
+.panel h2 { margin: 0 0 16px; font-size: 16px; }
+.hint { color: var(--muted); font-size: 13px; margin: -8px 0 16px; }
+
+.endpoints { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+
+.endpoint {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+}
+.endpoint-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.endpoint-head .name { font-weight: 600; font-size: 15px; }
+.role-badge {
+  font-size: 10px; color: var(--muted);
+  border: 1px solid var(--border); border-radius: 999px;
+  padding: 2px 8px; vertical-align: 2px; text-transform: uppercase; letter-spacing: .05em;
+}
+.endpoint-counters { font-size: 12px; color: var(--muted); display: flex; gap: 12px; margin-bottom: 12px; }
+.endpoint-counters .c-ok { color: var(--ok); }
+.endpoint-counters .c-bad { color: var(--bad); }
+
+.control { margin-bottom: 12px; }
+.control label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.control label .val { color: var(--text); font-variant-numeric: tabular-nums; }
+.control input[type=range] { width: 100%; accent-color: var(--accent); }
+
+/* Dual-thumb range slider: two transparent overlapping inputs over a shared track. */
+.dual-range { position: relative; height: 22px; }
+.dual-range .dr-track {
+  position: absolute; top: 9px; left: 0; right: 0; height: 4px;
+  background: var(--border); border-radius: 999px;
+}
+.dual-range .dr-fill {
+  position: absolute; top: 9px; height: 4px;
+  background: var(--accent); border-radius: 999px;
+}
+.dual-range input[type=range] {
+  position: absolute; inset: 0; width: 100%; margin: 0;
+  -webkit-appearance: none; appearance: none;
+  background: transparent; pointer-events: none;
+}
+.dual-range input[type=range]::-webkit-slider-runnable-track {
+  height: 4px; background: transparent; margin-top: 9px;
+}
+.dual-range input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 16px; height: 16px; border-radius: 50%;
+  background: var(--accent); border: 2px solid var(--bg);
+  cursor: pointer; pointer-events: auto; margin-top: -6px;
+}
+.dual-range input[type=range]::-moz-range-thumb {
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--accent); border: 2px solid var(--bg);
+  cursor: pointer; pointer-events: auto;
+}
+.dual-range input[type=range]::-moz-range-track { background: transparent; }
+
+.switch { position: relative; display: inline-block; width: 42px; height: 24px; }
+.switch input { display: none; }
+.slider-toggle {
+  position: absolute; inset: 0; cursor: pointer;
+  background: var(--border); border-radius: 999px; transition: .2s;
+}
+.slider-toggle::before {
+  content: ""; position: absolute; height: 18px; width: 18px; left: 3px; top: 3px;
+  background: #fff; border-radius: 50%; transition: .2s;
+}
+.switch input:checked + .slider-toggle { background: var(--ok); }
+.switch input:checked + .slider-toggle::before { transform: translateX(18px); }
+
+.flood-controls { display: flex; flex-wrap: wrap; gap: 16px; align-items: end; }
+.flood-controls label { display: flex; flex-direction: column; font-size: 12px; color: var(--muted); gap: 4px; }
+.flood-controls input, .flood-controls select {
+  background: var(--panel-2); color: var(--text);
+  border: 1px solid var(--border); border-radius: 8px;
+  padding: 8px 10px; font-size: 14px; min-width: 120px;
+}
+.flood-status { margin-top: 14px; font-size: 13px; color: var(--muted); }
+.progress { margin-top: 8px; height: 8px; background: var(--panel-2); border-radius: 999px; overflow: hidden; }
+.progress-bar { height: 100%; width: 0; background: var(--warn); transition: width .3s; }
