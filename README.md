@@ -218,6 +218,10 @@ that runs on top of the continuous feed.
 
 All transport packages are referenced, so no rebuild with different packages is required.
 
+## License
+
+[MIT](LICENSE)
+
 ## Project layout
 
 ```
