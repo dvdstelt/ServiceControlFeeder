@@ -49,7 +49,44 @@ under the `Feeder` section. Any value can be overridden with environment variabl
 ### Transport
 
 `Feeder:Transport` selects one of: `RabbitMQ` (default), `SqlServer`, `AzureServiceBus`, `AmazonSQS`,
-`AzureStorageQueues`. Each has its own connection block; only the selected one needs to be filled in.
+`AzureStorageQueues`, `IBMMQ`. Each has its own connection block; only the selected one needs to be
+filled in. For IBM MQ:
+
+```json
+"IbmMq": {
+  "Host": "localhost",
+  "Port": 1414,
+  "QueueManagerName": "QM1",
+  "Channel": "DEV.APP.SVRCONN",
+  "User": "app",
+  "Password": "PASSWORD"
+}
+```
+
+### Credentials and local overrides
+
+`appsettings.json` is committed and contains placeholders only — do not put real passwords in it.
+Real connection settings belong in one of these (strongest last):
+
+1. `appsettings.local.json` next to `appsettings.json` — same shape, only the keys you want to
+   override. This file is **gitignored**.
+2. .NET user secrets: `dotnet user-secrets set "Feeder:RabbitMq:ConnectionString" "host=..."`
+3. Environment variables: `Feeder__RabbitMq__ConnectionString=host=...`
+
+Example `appsettings.local.json`:
+
+```json
+{
+  "Feeder": {
+    "RabbitMq": {
+      "ConnectionString": "host=192.168.1.20;port=5672;username=USER;password=PASS;virtualHost=/",
+      "ManagementApiUrl": "http://192.168.1.20:15672",
+      "ManagementApiUserName": "USER",
+      "ManagementApiPassword": "PASS"
+    }
+  }
+}
+```
 
 ### RabbitMQ (primary)
 
@@ -125,8 +162,9 @@ cd src/ServiceControlFeeder
 dotnet run
 ```
 
-Open http://localhost:8080. The feed starts immediately (toggle it with **Stop feed**). Change the port
-with `Web:Port`. The server binds to `0.0.0.0`, so it is reachable from other machines on the network.
+Open http://localhost:8080. The feed starts **paused**; a banner on the dashboard reminds you until you
+press **Start feed**. Change the port with `Web:Port` (or the `PORT` environment variable). The server
+binds to `0.0.0.0`, so it is reachable from other machines on the network.
 
 ### Flood mode (command line)
 

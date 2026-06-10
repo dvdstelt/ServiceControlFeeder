@@ -13,6 +13,12 @@ obj/
 license.xml
 *.nslicense
 
+## Local configuration with credentials (do not commit)
+appsettings.local.json
+
+## Tooling artifacts
+.claude/*.lock
+
 ## OS
 .DS_Store
 Thumbs.db

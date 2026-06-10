@@ -19,9 +19,13 @@ return await RunWebAsync(args);
 
 static async Task<int> RunFloodAsync(string[] args, FloodOptions floodOptions)
 {
+    // Layering: appsettings.json < appsettings.local.json (gitignored) <
+    // user secrets < environment variables.
     var configuration = new ConfigurationBuilder()
         .SetBasePath(AppContext.BaseDirectory)
         .AddJsonFile("appsettings.json", optional: false)
+        .AddJsonFile("appsettings.local.json", optional: true)
+        .AddUserSecrets<Program>(optional: true)
         .AddEnvironmentVariables()
         .Build();
 
@@ -48,6 +52,13 @@ static async Task<int> RunFloodAsync(string[] args, FloodOptions floodOptions)
 static async Task<int> RunWebAsync(string[] args)
 {
     var builder = WebApplication.CreateBuilder(args);
+
+    // Secrets live outside the repo: appsettings.local.json (gitignored) and user
+    // secrets override appsettings.json; environment variables stay strongest.
+    builder.Configuration
+        .AddJsonFile("appsettings.local.json", optional: true, reloadOnChange: true)
+        .AddUserSecrets<Program>(optional: true)
+        .AddEnvironmentVariables();
 
     builder.Services.Configure<FeederConfig>(builder.Configuration.GetSection(FeederConfig.SectionName));
 
@@ -84,3 +95,7 @@ static async Task<int> RunWebAsync(string[] args)
     await app.RunAsync();
     return 0;
 }
+
+// Exposes the auto-generated Program class so AddUserSecrets<Program>() can
+// locate the UserSecretsId baked into this assembly.
+public partial class Program;
