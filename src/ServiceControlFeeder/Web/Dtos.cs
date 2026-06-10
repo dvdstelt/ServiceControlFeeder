@@ -16,10 +16,9 @@ public sealed record EndpointDto(
     string Role,
     bool Enabled,
     double MessagesPerSecond,
-    int ProcessingTimeMinMs,
-    int ProcessingTimeMaxMs,
-    int CriticalTimeMinMs,
-    int CriticalTimeMaxMs,
+    int ProcessingTimeMs,
+    int ProcessingJitterMs,
+    int CriticalTimeMs,
     double ErrorRatePercent,
     long Sent, long Processed, long Failed,
     double ProcessedRate, double FailedRate);
@@ -31,10 +30,9 @@ public sealed class EndpointUpdateDto
 {
     public bool? Enabled { get; set; }
     public double? MessagesPerSecond { get; set; }
-    public int? ProcessingTimeMinMs { get; set; }
-    public int? ProcessingTimeMaxMs { get; set; }
-    public int? CriticalTimeMinMs { get; set; }
-    public int? CriticalTimeMaxMs { get; set; }
+    public int? ProcessingTimeMs { get; set; }
+    public int? ProcessingJitterMs { get; set; }
+    public int? CriticalTimeMs { get; set; }
     public double? ErrorRatePercent { get; set; }
 }
 

@@ -23,10 +23,9 @@ public sealed class SimulationState
                 Role = EndpointRoles.Resolve(ep.Role, ep.Name),
                 Enabled = ep.Enabled,
                 MessagesPerSecond = ep.MessagesPerSecond,
-                ProcessingTimeMinMs = Math.Max(0, Math.Min(ep.ProcessingTimeMinMs, ep.ProcessingTimeMaxMs)),
-                ProcessingTimeMaxMs = Math.Max(0, Math.Max(ep.ProcessingTimeMinMs, ep.ProcessingTimeMaxMs)),
-                CriticalTimeMinMs = Math.Max(0, Math.Min(ep.CriticalTimeMinMs, ep.CriticalTimeMaxMs)),
-                CriticalTimeMaxMs = Math.Max(0, Math.Max(ep.CriticalTimeMinMs, ep.CriticalTimeMaxMs)),
+                ProcessingTimeMs = ep.ProcessingTimeMs,
+                ProcessingJitterMs = ep.ProcessingJitterMs,
+                CriticalTimeMs = ep.CriticalTimeMs,
                 ErrorRatePercent = ep.ErrorRatePercent
             };
         }
@@ -53,22 +52,8 @@ public sealed class EndpointSettings
     // Doubles aren't guaranteed atomic on every platform, but for a control panel
     // feeding a load generator the occasional torn read is harmless.
     public double MessagesPerSecond;
-    public int ProcessingTimeMinMs;
-    public int ProcessingTimeMaxMs;
-    public int CriticalTimeMinMs;
-    public int CriticalTimeMaxMs;
+    public int ProcessingTimeMs;
+    public int ProcessingJitterMs;
+    public int CriticalTimeMs;
     public double ErrorRatePercent;
-
-    /// <summary>Uniformly random processing time within the configured range.</summary>
-    public int SampleProcessingTimeMs() => Sample(ProcessingTimeMinMs, ProcessingTimeMaxMs);
-
-    /// <summary>Uniformly random extra delivery delay within the configured range.</summary>
-    public int SampleCriticalTimeMs() => Sample(CriticalTimeMinMs, CriticalTimeMaxMs);
-
-    static int Sample(int min, int max)
-    {
-        var lo = Math.Max(0, Math.Min(min, max));
-        var hi = Math.Max(0, Math.Max(min, max));
-        return lo == hi ? lo : Random.Shared.Next(lo, hi + 1);
-    }
 }

@@ -25,17 +25,10 @@ public static class ApiEndpoints
 
             if (dto.Enabled.HasValue) ep.Enabled = dto.Enabled.Value;
             if (dto.MessagesPerSecond.HasValue) ep.MessagesPerSecond = Math.Max(0, dto.MessagesPerSecond.Value);
-            if (dto.ProcessingTimeMinMs.HasValue) ep.ProcessingTimeMinMs = Math.Max(0, dto.ProcessingTimeMinMs.Value);
-            if (dto.ProcessingTimeMaxMs.HasValue) ep.ProcessingTimeMaxMs = Math.Max(0, dto.ProcessingTimeMaxMs.Value);
-            if (dto.CriticalTimeMinMs.HasValue) ep.CriticalTimeMinMs = Math.Max(0, dto.CriticalTimeMinMs.Value);
-            if (dto.CriticalTimeMaxMs.HasValue) ep.CriticalTimeMaxMs = Math.Max(0, dto.CriticalTimeMaxMs.Value);
+            if (dto.ProcessingTimeMs.HasValue) ep.ProcessingTimeMs = Math.Max(0, dto.ProcessingTimeMs.Value);
+            if (dto.ProcessingJitterMs.HasValue) ep.ProcessingJitterMs = Math.Max(0, dto.ProcessingJitterMs.Value);
+            if (dto.CriticalTimeMs.HasValue) ep.CriticalTimeMs = Math.Max(0, dto.CriticalTimeMs.Value);
             if (dto.ErrorRatePercent.HasValue) ep.ErrorRatePercent = Math.Clamp(dto.ErrorRatePercent.Value, 0, 100);
-
-            // Keep ranges ordered regardless of which thumb moved.
-            if (ep.ProcessingTimeMinMs > ep.ProcessingTimeMaxMs)
-                (ep.ProcessingTimeMinMs, ep.ProcessingTimeMaxMs) = (ep.ProcessingTimeMaxMs, ep.ProcessingTimeMinMs);
-            if (ep.CriticalTimeMinMs > ep.CriticalTimeMaxMs)
-                (ep.CriticalTimeMinMs, ep.CriticalTimeMaxMs) = (ep.CriticalTimeMaxMs, ep.CriticalTimeMinMs);
 
             return Results.Ok();
         });

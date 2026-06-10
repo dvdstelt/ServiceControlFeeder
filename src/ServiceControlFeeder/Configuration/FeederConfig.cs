@@ -98,15 +98,9 @@ public sealed class EndpointConfig
     public string Role { get; set; } = "";
 
     public double MessagesPerSecond { get; set; } = 1;
-
-    // Each message picks a uniformly random processing time within [min, max].
-    public int ProcessingTimeMinMs { get; set; } = 25;
-    public int ProcessingTimeMaxMs { get; set; } = 100;
-
-    // Extra delivery delay within [min, max] to inflate critical time. 0/0 = none.
-    public int CriticalTimeMinMs { get; set; }
-    public int CriticalTimeMaxMs { get; set; }
-
+    public int ProcessingTimeMs { get; set; } = 50;
+    public int ProcessingJitterMs { get; set; } = 25;
+    public int CriticalTimeMs { get; set; }
     public double ErrorRatePercent { get; set; } = 2;
     public bool Enabled { get; set; } = true;
 }

@@ -42,7 +42,18 @@ public sealed class SimulatedWork(EndpointIdentity identity, SimulationState sta
             return Math.Max(0, overrideMs);
         }
 
-        return settings?.SampleProcessingTimeMs() ?? 0;
+        if (settings is null)
+        {
+            return 0;
+        }
+
+        var ms = settings.ProcessingTimeMs;
+        if (settings.ProcessingJitterMs > 0)
+        {
+            ms += Random.Shared.Next(-settings.ProcessingJitterMs, settings.ProcessingJitterMs + 1);
+        }
+
+        return Math.Max(0, ms);
     }
 
     static bool ShouldFail(IMessageHandlerContext context, EndpointSettings? settings)

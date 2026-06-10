@@ -76,12 +76,11 @@ public sealed class LoadGenerator(
         var options = new SendOptions();
         options.SetDestination(host.QueueFor(ep.Name));
 
-        var criticalMs = ep.SampleCriticalTimeMs();
-        if (criticalMs > 0)
+        if (ep.CriticalTimeMs > 0)
         {
             // Delaying delivery widens the gap between "sent" and "processed",
             // which is exactly what ServiceControl reports as critical time.
-            options.DelayDeliveryWith(TimeSpan.FromMilliseconds(criticalMs));
+            options.DelayDeliveryWith(TimeSpan.FromMilliseconds(ep.CriticalTimeMs));
         }
 
         await host.Sender.Send(message, options, cancellationToken);

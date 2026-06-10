@@ -130,37 +130,6 @@ main { padding: 24px; max-width: 1200px; margin: 0 auto; display: flex; flex-dir
 .control label .val { color: var(--text); font-variant-numeric: tabular-nums; }
 .control input[type=range] { width: 100%; accent-color: var(--accent); }
 
-/* Dual-thumb range slider: two transparent overlapping inputs over a shared track. */
-.dual-range { position: relative; height: 22px; }
-.dual-range .dr-track {
-  position: absolute; top: 9px; left: 0; right: 0; height: 4px;
-  background: var(--border); border-radius: 999px;
-}
-.dual-range .dr-fill {
-  position: absolute; top: 9px; height: 4px;
-  background: var(--accent); border-radius: 999px;
-}
-.dual-range input[type=range] {
-  position: absolute; inset: 0; width: 100%; margin: 0;
-  -webkit-appearance: none; appearance: none;
-  background: transparent; pointer-events: none;
-}
-.dual-range input[type=range]::-webkit-slider-runnable-track {
-  height: 4px; background: transparent; margin-top: 9px;
-}
-.dual-range input[type=range]::-webkit-slider-thumb {
-  -webkit-appearance: none; appearance: none;
-  width: 16px; height: 16px; border-radius: 50%;
-  background: var(--accent); border: 2px solid var(--bg);
-  cursor: pointer; pointer-events: auto; margin-top: -6px;
-}
-.dual-range input[type=range]::-moz-range-thumb {
-  width: 12px; height: 12px; border-radius: 50%;
-  background: var(--accent); border: 2px solid var(--bg);
-  cursor: pointer; pointer-events: auto;
-}
-.dual-range input[type=range]::-moz-range-track { background: transparent; }
-
 .switch { position: relative; display: inline-block; width: 42px; height: 24px; }
 .switch input { display: none; }
 .slider-toggle {

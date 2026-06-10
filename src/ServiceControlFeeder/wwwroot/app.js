@@ -79,13 +79,13 @@ function buildEndpointCard(ep) {
       <span>Σ <span data-c="sent">0</span> sent</span>
     </div>
     ${rangeRow("Messages / sec", "messagesPerSecond", 0, 100, 0.5)}
-    ${dualRangeRow("Processing time (ms)", "processingTime", "processingTimeMinMs", "processingTimeMaxMs", 0, 2000, 10)}
-    ${dualRangeRow("Critical time (ms)", "criticalTime", "criticalTimeMinMs", "criticalTimeMaxMs", 0, 5000, 50)}
+    ${rangeRow("Processing time (ms)", "processingTimeMs", 0, 2000, 10)}
+    ${rangeRow("Critical time (ms)", "criticalTimeMs", 0, 5000, 50)}
     ${rangeRow("Error rate (%)", "errorRatePercent", 0, 100, 0.5)}
   `;
 
   const inputs = {};
-  el.querySelectorAll("input[type=range]:not([data-pair])").forEach((input) => {
+  el.querySelectorAll("input[type=range]").forEach((input) => {
     const key = input.dataset.k;
     inputs[key] = input;
     input.addEventListener("input", () => updateValLabel(input));
@@ -93,33 +93,6 @@ function buildEndpointCard(ep) {
       const payload = {};
       payload[key] = parseFloat(input.value);
       post(`/api/endpoints/${encodeURIComponent(ep.name)}`, payload);
-    });
-  });
-
-  el.querySelectorAll(".dual-range").forEach((wrap) => {
-    const [minInput, maxInput] = wrap.querySelectorAll("input[type=range]");
-    inputs[minInput.dataset.k] = minInput;
-    inputs[maxInput.dataset.k] = maxInput;
-
-    const sync = (moved) => {
-      // Thumbs may not cross: the moved one is clamped against the other.
-      let lo = parseFloat(minInput.value), hi = parseFloat(maxInput.value);
-      if (lo > hi) {
-        if (moved === minInput) { minInput.value = hi; lo = hi; }
-        else { maxInput.value = lo; hi = lo; }
-      }
-      updatePairVisuals(wrap);
-    };
-
-    [minInput, maxInput].forEach((input) => {
-      input.addEventListener("input", () => sync(input));
-      input.addEventListener("change", () => {
-        sync(input);
-        const payload = {};
-        payload[minInput.dataset.k] = parseFloat(minInput.value);
-        payload[maxInput.dataset.k] = parseFloat(maxInput.value);
-        post(`/api/endpoints/${encodeURIComponent(ep.name)}`, payload);
-      });
     });
   });
 
@@ -141,38 +114,10 @@ function rangeRow(label, key, min, max, step) {
     </div>`;
 }
 
-function dualRangeRow(label, pair, minKey, maxKey, min, max, step) {
-  return `
-    <div class="control">
-      <label>${label} <span class="val" data-val="${pair}"></span></label>
-      <div class="dual-range" data-pair="${pair}">
-        <div class="dr-track"></div>
-        <div class="dr-fill"></div>
-        <input type="range" data-k="${minKey}" data-pair="${pair}" min="${min}" max="${max}" step="${step}">
-        <input type="range" data-k="${maxKey}" data-pair="${pair}" min="${min}" max="${max}" step="${step}">
-      </div>
-    </div>`;
-}
-
 function updateValLabel(input) {
   const card = input.closest(".endpoint");
   const label = card.querySelector(`[data-val="${input.dataset.k}"]`);
   if (label) label.textContent = input.value;
-}
-
-function updatePairVisuals(wrap) {
-  const [minInput, maxInput] = wrap.querySelectorAll("input[type=range]");
-  const lo = parseFloat(minInput.value), hi = parseFloat(maxInput.value);
-  const span = parseFloat(minInput.max) - parseFloat(minInput.min);
-  const loPct = ((lo - parseFloat(minInput.min)) / span) * 100;
-  const hiPct = ((hi - parseFloat(minInput.min)) / span) * 100;
-  const fill = wrap.querySelector(".dr-fill");
-  fill.style.left = loPct + "%";
-  fill.style.width = Math.max(0, hiPct - loPct) + "%";
-
-  const card = wrap.closest(".endpoint");
-  const label = card.querySelector(`[data-val="${wrap.dataset.pair}"]`);
-  if (label) label.textContent = lo === hi ? `${lo}` : `${lo} – ${hi}`;
 }
 
 function renderEndpoint(card, ep) {
@@ -183,9 +128,9 @@ function renderEndpoint(card, ep) {
   card.el.querySelector('[data-c="sent"]').textContent = ep.sent.toLocaleString();
 
   setIfNotFocused(card.inputs.messagesPerSecond, ep.messagesPerSecond);
+  setIfNotFocused(card.inputs.processingTimeMs, ep.processingTimeMs);
+  setIfNotFocused(card.inputs.criticalTimeMs, ep.criticalTimeMs);
   setIfNotFocused(card.inputs.errorRatePercent, ep.errorRatePercent);
-  setPair(card, "processingTimeMinMs", "processingTimeMaxMs", ep.processingTimeMinMs, ep.processingTimeMaxMs);
-  setPair(card, "criticalTimeMinMs", "criticalTimeMaxMs", ep.criticalTimeMinMs, ep.criticalTimeMaxMs);
   if (document.activeElement !== card.inputs.enabled) card.inputs.enabled.checked = ep.enabled;
 }
 
@@ -193,16 +138,6 @@ function setIfNotFocused(input, value) {
   if (document.activeElement === input) return; // don't fight the user mid-drag
   input.value = value;
   updateValLabel(input);
-}
-
-function setPair(card, minKey, maxKey, minVal, maxVal) {
-  const minInput = card.inputs[minKey], maxInput = card.inputs[maxKey];
-  const active = document.activeElement;
-  if (active !== minInput && active !== maxInput) {
-    minInput.value = minVal;
-    maxInput.value = maxVal;
-  }
-  updatePairVisuals(minInput.closest(".dual-range"));
 }
 
 // ---- flood ----

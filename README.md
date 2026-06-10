@@ -25,9 +25,8 @@ failures, and real processing/critical-time metrics. Switching transports is a c
   failed-message **groups**, each accumulating messages that can be retried as a group.
 - A web dashboard (default http://localhost:8080) to, per endpoint, live-adjust:
   - message rate (messages/sec),
-  - processing time **range** (dual-thumb min–max slider; each message gets a uniformly random
-    value within the range, driving a scattered *Processing Time* metric),
-  - critical time **range** (same, via randomized delayed delivery),
+  - processing time (drives the *Processing Time* metric),
+  - critical time (drives the *Critical Time* metric, via delayed delivery),
   - error rate (%),
   - enable/disable, plus a master Start/Stop for the whole feed.
   Rate and failure decisions are made at processing time, so changes apply immediately, including to
@@ -101,11 +100,8 @@ The `Endpoints` array defines the starting knobs for each simulated endpoint. Th
 live from the dashboard:
 
 ```json
-{ "Name": "Sales", "Role": "Sales", "MessagesPerSecond": 2, "ProcessingTimeMinMs": 20, "ProcessingTimeMaxMs": 100, "CriticalTimeMinMs": 0, "CriticalTimeMaxMs": 0, "ErrorRatePercent": 2 }
+{ "Name": "Sales", "Role": "Sales", "MessagesPerSecond": 2, "ProcessingTimeMs": 60, "ProcessingJitterMs": 40, "CriticalTimeMs": 0, "ErrorRatePercent": 2 }
 ```
-
-Processing and critical time are ranges; every message picks a uniformly random value between min and
-max. Set min equal to max for a fixed value, or the critical range to 0/0 to disable the extra delay.
 
 `Role` determines the endpoint's part in the order flow:
 
@@ -158,10 +154,9 @@ that runs on top of the continuous feed.
 
 ## How the metrics are driven
 
-- **Processing time** — the handler delays for a random duration within the configured min–max range
-  before completing.
-- **Critical time** — messages are delivered with a random delay within the configured min–max range,
-  widening the gap between *sent* and *processed*, which is what ServiceControl reports as critical time.
+- **Processing time** — the handler delays for the configured time (plus jitter) before completing.
+- **Critical time** — messages are delivered with a configured delay, widening the gap between *sent*
+  and *processed*, which is what ServiceControl reports as critical time.
 - **Errors** — each handler rolls the endpoint's error-rate dice at processing time and throws one of
   five exception types; recoverability is set to zero retries so failures reach the error queue
   immediately. Retrying a failed message from ServicePulse re-rolls the dice, so most retries succeed.
