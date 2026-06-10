@@ -32,6 +32,7 @@ public static class TransportFactory
             TransportKind.AzureServiceBus => CreateAzureServiceBus(cfg.AzureServiceBus),
             TransportKind.AmazonSQS => CreateAmazonSqs(cfg.AmazonSqs),
             TransportKind.AzureStorageQueues => CreateAzureStorageQueues(cfg.AzureStorageQueues),
+            TransportKind.IBMMQ => CreateIbmMq(cfg.IbmMq),
             _ => throw new InvalidOperationException($"Transport '{kind}' is not supported.")
         };
     }
@@ -90,6 +91,35 @@ public static class TransportFactory
     {
         Require(cfg.ConnectionString, "Feeder:AzureStorageQueues:ConnectionString");
         return new AzureStorageQueueTransport(cfg.ConnectionString);
+    }
+
+    static NServiceBus.Transport.IBMMQ.IBMMQTransport CreateIbmMq(IbmMqConfig cfg)
+    {
+        Require(cfg.Host, "Feeder:IbmMq:Host");
+
+        var transport = new NServiceBus.Transport.IBMMQ.IBMMQTransport
+        {
+            Host = cfg.Host,
+            Port = cfg.Port
+        };
+
+        if (!string.IsNullOrWhiteSpace(cfg.QueueManagerName))
+        {
+            transport.QueueManagerName = cfg.QueueManagerName;
+        }
+
+        if (!string.IsNullOrWhiteSpace(cfg.Channel))
+        {
+            transport.Channel = cfg.Channel;
+        }
+
+        if (!string.IsNullOrWhiteSpace(cfg.User))
+        {
+            transport.User = cfg.User;
+            transport.Password = cfg.Password;
+        }
+
+        return transport;
     }
 
     static void Require(string value, string key)

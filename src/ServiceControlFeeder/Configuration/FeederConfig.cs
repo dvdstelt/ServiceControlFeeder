@@ -29,6 +29,7 @@ public sealed class FeederConfig
     public ConnectionStringConfig AzureServiceBus { get; set; } = new();
     public ConnectionStringConfig AzureStorageQueues { get; set; } = new();
     public AmazonSqsConfig AmazonSqs { get; set; } = new();
+    public IbmMqConfig IbmMq { get; set; } = new();
 
     public List<EndpointConfig> Endpoints { get; set; } = new();
 }
@@ -83,6 +84,19 @@ public sealed class AmazonSqsConfig
 {
     /// <summary>Optional prefix so feeder queues don't collide with real ones.</summary>
     public string QueueNamePrefix { get; set; } = "";
+}
+
+public sealed class IbmMqConfig
+{
+    public string Host { get; set; } = "";
+    public int Port { get; set; } = 1414;
+
+    /// <summary>Empty uses the default local queue manager.</summary>
+    public string QueueManagerName { get; set; } = "";
+
+    public string Channel { get; set; } = "";
+    public string User { get; set; } = "";
+    public string Password { get; set; } = "";
 }
 
 /// <summary>Initial knobs for one simulated endpoint, read from configuration at startup.</summary>

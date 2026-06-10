@@ -35,6 +35,7 @@
     <PackageReference Include="NServiceBus.Transport.AzureServiceBus" Version="6.3.0" />
     <PackageReference Include="NServiceBus.AmazonSQS" Version="9.0.1" />
     <PackageReference Include="NServiceBus.Transport.AzureStorageQueues" Version="14.0.1" />
+    <PackageReference Include="NServiceBus.Transport.IBMMQ" Version="1.0.1" />
   </ItemGroup>
 
 </Project>

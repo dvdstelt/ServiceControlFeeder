@@ -7,5 +7,6 @@ public enum TransportKind
     SqlServer,
     AzureServiceBus,
     AmazonSQS,
-    AzureStorageQueues
+    AzureStorageQueues,
+    IBMMQ
 }
