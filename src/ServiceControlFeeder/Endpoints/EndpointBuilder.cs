@@ -42,7 +42,8 @@ public static class FeederEndpointBuilder
         SimulationState state,
         Stats stats,
         RoleDirectory directory,
-        bool enableMetrics)
+        bool enableMetrics,
+        int instanceIndex = 0)
     {
         var queueName = config.EndpointPrefix + logicalName;
         var endpointConfiguration = new EndpointConfiguration(queueName);
@@ -76,11 +77,13 @@ public static class FeederEndpointBuilder
 
         if (enableMetrics)
         {
+            // The instance id is what ServicePulse monitoring groups by; a unique id
+            // per competing instance makes each show up as a separate instance.
             var metrics = endpointConfiguration.EnableMetrics();
             metrics.SendMetricDataToServiceControl(
                 config.Queues.Monitoring,
                 TimeSpan.FromSeconds(Math.Max(1, config.MetricsIntervalSeconds)),
-                instanceId: queueName);
+                instanceId: $"{queueName}-{instanceIndex + 1}");
         }
 
         endpointConfiguration.RegisterComponents(services =>

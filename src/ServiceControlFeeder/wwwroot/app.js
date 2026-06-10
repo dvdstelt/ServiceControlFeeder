@@ -79,6 +79,15 @@ function buildEndpointCard(ep) {
       <span class="c-bad">✖ <span data-c="failed">0</span></span>
       <span>Σ <span data-c="sent">0</span> sent</span>
     </div>
+    <div class="instances-row">
+      <span class="instances-label">Instances</span>
+      <div class="stepper">
+        <button type="button" class="step-btn" data-step="-1">−</button>
+        <span class="inst-count">1</span>
+        <button type="button" class="step-btn" data-step="1">+</button>
+      </div>
+      <span class="instances-hint"></span>
+    </div>
     ${rangeRow("Messages / sec", "messagesPerSecond", 0, 100, 0.5)}
     ${rangeRow("Processing time (ms)", "processingTimeMs", 0, 2000, 10)}
     ${rangeRow("Critical time (ms)", "criticalTimeMs", 0, 5000, 50)}
@@ -103,8 +112,28 @@ function buildEndpointCard(ep) {
     post(`/api/endpoints/${encodeURIComponent(ep.name)}`, { enabled: enabled.checked });
   });
 
+  const card = { el, inputs, instancesPending: false };
+  el.querySelectorAll(".step-btn").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      if (card.instancesPending) return;
+      const current = parseInt(el.querySelector(".inst-count").textContent, 10) || 1;
+      const target = current + parseInt(btn.dataset.step, 10);
+      if (target < 1 || target > 10) return;
+
+      card.instancesPending = true;
+      el.querySelector(".inst-count").textContent = "…"; // scaling can take a few seconds
+      el.querySelector(".instances-hint").textContent = "";
+      const res = await post(`/api/endpoints/${encodeURIComponent(ep.name)}/instances`, { instances: target });
+      if (!res.ok) {
+        const j = await res.json().catch(() => ({}));
+        el.querySelector(".instances-hint").textContent = j.error || "could not scale";
+      }
+      card.instancesPending = false;
+    });
+  });
+
   $("endpoints").appendChild(el);
-  return { el, inputs };
+  return card;
 }
 
 function rangeRow(label, key, min, max, step) {
@@ -124,6 +153,15 @@ function updateValLabel(input) {
 function renderEndpoint(card, ep) {
   card.el.querySelector(".name").textContent = ep.name;
   card.el.querySelector(".role-badge").textContent = ep.role;
+
+  if (!card.instancesPending) {
+    card.el.querySelector(".inst-count").textContent = ep.instances;
+  }
+  const salesLocked = ep.role === "Sales";
+  card.el.querySelectorAll(".step-btn").forEach((btn) => {
+    btn.disabled = salesLocked;
+    btn.title = salesLocked ? "Sales runs the order saga with in-memory persistence; it is fixed at one instance." : "";
+  });
   card.el.querySelector('[data-c="processed"]').textContent = ep.processed.toLocaleString();
   card.el.querySelector('[data-c="failed"]').textContent = ep.failed.toLocaleString();
   card.el.querySelector('[data-c="sent"]').textContent = ep.sent.toLocaleString();

@@ -153,6 +153,15 @@ live from the dashboard:
 When `Role` is omitted it is inferred from the name, falling back to `Generic`. The Sales rate is
 effectively the *orders per second*: each order fans out into ~6 audited messages across the flow.
 
+### Multiple instances per endpoint
+
+`Instances` (default 1, also adjustable live from the dashboard) starts that many competing consumers
+on the same queue, each reporting metrics under its own instance id (`Feeder.Billing-1`,
+`Feeder.Billing-2`, ...). ServicePulse monitoring then shows the endpoint with multiple instances and a
+per-instance breakdown. Throughput does not increase: the configured rate is simply shared across the
+instances. Sales is fixed at one instance because the order saga uses in-memory persistence; competing
+consumers would lose saga state.
+
 ## Run
 
 ### Web dashboard (default)

@@ -15,6 +15,7 @@ public sealed record EndpointDto(
     string Name,
     string Role,
     bool Enabled,
+    int Instances,
     double MessagesPerSecond,
     int ProcessingTimeMs,
     int ProcessingJitterMs,
@@ -39,6 +40,11 @@ public sealed class EndpointUpdateDto
 public sealed class RunningUpdateDto
 {
     public bool Running { get; set; }
+}
+
+public sealed class InstancesUpdateDto
+{
+    public int Instances { get; set; }
 }
 
 public sealed class FloodRequestDto

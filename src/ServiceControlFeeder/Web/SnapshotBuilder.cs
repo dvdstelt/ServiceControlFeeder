@@ -37,8 +37,9 @@ public static class SnapshotBuilder
             totalFailedRate += r.Failed;
 
             endpoints.Add(new EndpointDto(
-                ep.Name, ep.Role.ToString(), ep.Enabled, ep.MessagesPerSecond, ep.ProcessingTimeMs, ep.ProcessingJitterMs,
-                ep.CriticalTimeMs, ep.ErrorRatePercent, c.Sent, c.Processed, c.Failed, r.Processed, r.Failed));
+                ep.Name, ep.Role.ToString(), ep.Enabled, ep.Instances, ep.MessagesPerSecond, ep.ProcessingTimeMs,
+                ep.ProcessingJitterMs, ep.CriticalTimeMs, ep.ErrorRatePercent, c.Sent, c.Processed, c.Failed,
+                r.Processed, r.Failed));
         }
 
         // Fold flood traffic into the totals so the dashboard reflects it.

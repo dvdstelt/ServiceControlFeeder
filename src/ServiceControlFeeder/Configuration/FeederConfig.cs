@@ -112,6 +112,14 @@ public sealed class EndpointConfig
     public string Role { get; set; } = "";
 
     public double MessagesPerSecond { get; set; } = 1;
+
+    /// <summary>
+    /// Number of competing instances of this endpoint (same queue, separate metrics
+    /// instance id each), so ServicePulse shows multiple instances. Throughput is
+    /// unaffected: the configured rate is shared across instances.
+    /// </summary>
+    public int Instances { get; set; } = 1;
+
     public int ProcessingTimeMs { get; set; } = 50;
     public int ProcessingJitterMs { get; set; } = 25;
     public int CriticalTimeMs { get; set; }

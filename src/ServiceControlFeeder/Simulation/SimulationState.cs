@@ -23,6 +23,7 @@ public sealed class SimulationState
                 Role = EndpointRoles.Resolve(ep.Role, ep.Name),
                 Enabled = ep.Enabled,
                 MessagesPerSecond = ep.MessagesPerSecond,
+                Instances = Math.Max(1, ep.Instances),
                 ProcessingTimeMs = ep.ProcessingTimeMs,
                 ProcessingJitterMs = ep.ProcessingJitterMs,
                 CriticalTimeMs = ep.CriticalTimeMs,
@@ -60,4 +61,7 @@ public sealed class EndpointSettings
     public int ProcessingJitterMs;
     public int CriticalTimeMs;
     public double ErrorRatePercent;
+
+    /// <summary>Current number of running instances; kept in sync by EndpointHost.</summary>
+    public volatile int Instances = 1;
 }

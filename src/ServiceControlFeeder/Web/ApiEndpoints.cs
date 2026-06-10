@@ -33,6 +33,12 @@ public static class ApiEndpoints
             return Results.Ok();
         });
 
+        app.MapPost("/api/endpoints/{name}/instances", async (string name, InstancesUpdateDto dto, EndpointHost host) =>
+        {
+            var (ok, error) = await host.ScaleTo(name, dto.Instances);
+            return ok ? Results.Ok() : Results.BadRequest(new { error });
+        });
+
         app.MapGet("/api/flood", (FloodCoordinator flood) =>
         {
             var s = flood.Status;

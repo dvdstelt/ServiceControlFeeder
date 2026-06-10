@@ -10,8 +10,10 @@ using Endpoint = NServiceBus.Endpoint;
 namespace ServiceControlFeeder.Hosting;
 
 /// <summary>
-/// Owns the lifetime of every NServiceBus endpoint the feeder runs: one processing
-/// endpoint per configured logical endpoint, plus a single send-only generator.
+/// Owns the lifetime of every NServiceBus endpoint the feeder runs: one or more
+/// competing instances per configured logical endpoint, plus a single send-only
+/// generator. Instances share the queue, so scaling them changes how ServicePulse
+/// monitoring looks (instance count and per-instance breakdown), not throughput.
 /// </summary>
 public sealed class EndpointHost(
     IOptions<FeederConfig> options,
@@ -20,8 +22,10 @@ public sealed class EndpointHost(
     ILogger<EndpointHost> logger) : IHostedService
 {
     readonly FeederConfig config = options.Value;
-    readonly List<IEndpointInstance> processing = new();
+    readonly Dictionary<string, List<IEndpointInstance>> instances = new();
+    readonly SemaphoreSlim scaleLock = new(1, 1);
 
+    RoleDirectory directory = new();
     IEndpointInstance? sender;
 
     /// <summary>Send-only session the load generator and flood runner use to originate messages.</summary>
@@ -34,7 +38,7 @@ public sealed class EndpointHost(
     {
         // Register every endpoint's queue by role first, so the saga can route
         // to Billing/Shipping regardless of startup order.
-        var directory = new RoleDirectory();
+        directory = new RoleDirectory();
         foreach (var ep in state.Endpoints)
         {
             directory.Register(ep.Role, QueueFor(ep.Name));
@@ -42,16 +46,81 @@ public sealed class EndpointHost(
 
         foreach (var ep in state.Endpoints.OrderBy(e => e.Name))
         {
-            logger.LogInformation("Starting endpoint {Endpoint} (role: {Role})", QueueFor(ep.Name), ep.Role);
-            var configuration = FeederEndpointBuilder.BuildProcessing(
-                ep.Name, ep.Role, config, state, stats, directory, enableMetrics: true);
-            processing.Add(await Endpoint.Start(configuration));
+            var count = ep.Role == EndpointRole.Sales ? 1 : Math.Max(1, ep.Instances);
+            var list = new List<IEndpointInstance>();
+            for (var i = 0; i < count; i++)
+            {
+                logger.LogInformation("Starting endpoint {Endpoint} instance {Instance}/{Count} (role: {Role})",
+                    QueueFor(ep.Name), i + 1, count, ep.Role);
+                list.Add(await StartInstance(ep, i));
+            }
+
+            instances[ep.Name] = list;
+            ep.Instances = list.Count;
         }
 
         logger.LogInformation("Starting message generator on transport {Transport}", config.Transport);
         sender = await Endpoint.Start(FeederEndpointBuilder.BuildSender("Generator", config));
 
-        logger.LogInformation("All {Count} endpoint(s) started", processing.Count);
+        logger.LogInformation("All endpoints started ({Total} instance(s) in total)",
+            instances.Values.Sum(l => l.Count));
+    }
+
+    /// <summary>
+    /// Starts or stops competing instances of one endpoint until <paramref name="count"/>
+    /// are running. Sales is fixed at one instance: the saga uses in-memory persistence
+    /// per instance, so competing consumers would lose saga state.
+    /// </summary>
+    public async Task<(bool ok, string error)> ScaleTo(string logicalName, int count, CancellationToken cancellationToken = default)
+    {
+        if (!state.TryGet(logicalName, out var ep))
+        {
+            return (false, $"Unknown endpoint '{logicalName}'.");
+        }
+
+        if (count is < 1 or > 10)
+        {
+            return (false, "Instance count must be between 1 and 10.");
+        }
+
+        if (ep.Role == EndpointRole.Sales && count != 1)
+        {
+            return (false, "Sales runs the order saga with in-memory persistence; multiple instances would break saga correlation.");
+        }
+
+        await scaleLock.WaitAsync(cancellationToken);
+        try
+        {
+            var list = instances[logicalName];
+
+            while (list.Count < count)
+            {
+                logger.LogInformation("Scaling up {Endpoint} to instance {Instance}", QueueFor(logicalName), list.Count + 1);
+                list.Add(await StartInstance(ep, list.Count));
+            }
+
+            while (list.Count > count)
+            {
+                logger.LogInformation("Scaling down {Endpoint} from instance {Instance}", QueueFor(logicalName), list.Count);
+                var last = list[^1];
+                list.RemoveAt(list.Count - 1);
+                await last.Stop(cancellationToken);
+            }
+
+            ep.Instances = list.Count;
+            return (true, "");
+        }
+        finally
+        {
+            scaleLock.Release();
+        }
+    }
+
+    Task<IEndpointInstance> StartInstance(EndpointSettings ep, int instanceIndex)
+    {
+        var configuration = FeederEndpointBuilder.BuildProcessing(
+            ep.Name, ep.Role, config, state, stats, directory, enableMetrics: true, instanceIndex);
+        return Endpoint.Start(configuration);
     }
 
     public async Task StopAsync(CancellationToken cancellationToken)
@@ -61,7 +130,7 @@ public sealed class EndpointHost(
             await sender.Stop(cancellationToken);
         }
 
-        foreach (var instance in processing)
+        foreach (var instance in instances.Values.SelectMany(l => l))
         {
             await instance.Stop(cancellationToken);
         }
