@@ -2,6 +2,7 @@ namespace ServiceControlFeeder.Web;
 
 public sealed record SnapshotDto(
     bool Running,
+    bool MonitoringEnabled,
     string Transport,
     TotalsDto Totals,
     IReadOnlyList<EndpointDto> Endpoints,
@@ -40,6 +41,11 @@ public sealed class EndpointUpdateDto
 public sealed class RunningUpdateDto
 {
     public bool Running { get; set; }
+}
+
+public sealed class MonitoringUpdateDto
+{
+    public bool Enabled { get; set; }
 }
 
 public sealed class InstancesUpdateDto

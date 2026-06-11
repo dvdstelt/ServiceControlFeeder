@@ -16,6 +16,14 @@ public static class ApiEndpoints
             return Results.Ok(new { state.Running });
         });
 
+        app.MapPost("/api/monitoring", async (MonitoringUpdateDto dto, EndpointHost host) =>
+        {
+            // Restarts the endpoints, so it can take a moment; the client shows a
+            // pending state until this returns.
+            await host.SetMonitoringEnabled(dto.Enabled);
+            return Results.Ok(new { enabled = dto.Enabled });
+        });
+
         app.MapPost("/api/endpoints/{name}", (string name, EndpointUpdateDto dto, SimulationState state) =>
         {
             if (!state.TryGet(name, out var ep))

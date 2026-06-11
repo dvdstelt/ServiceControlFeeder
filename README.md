@@ -31,6 +31,10 @@ failures, and real processing/critical-time metrics. Switching transports is a c
   - enable/disable, plus a master Start/Stop for the whole feed.
   Rate and failure decisions are made at processing time, so changes apply immediately, including to
   follow-up messages of in-flight conversations.
+- A separate **Monitoring on/off** toggle in the header. Metrics reporting runs on its own timer
+  regardless of the feed, so even when the feed is stopped the endpoints keep sending metric data to
+  ServiceControl. Turn this off to silence that traffic entirely (it restarts the endpoints, since
+  metrics is a startup-time feature). It is independent of the Start/Stop feed button.
 - A **flood** mode (from the dashboard or the command line) that blasts one endpoint with a burst of
   audit or error messages.
 

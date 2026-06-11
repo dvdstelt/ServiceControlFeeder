@@ -39,6 +39,14 @@ public sealed class SimulationState
     /// </summary>
     public volatile bool Running;
 
+    /// <summary>
+    /// Whether the endpoints report metrics to the monitoring instance. Toggling
+    /// this restarts the endpoints (metrics is a startup-time feature), so it is a
+    /// separate control from <see cref="Running"/>. When off, no metric traffic is
+    /// sent to ServiceControl even while the endpoints stay up.
+    /// </summary>
+    public volatile bool MonitoringEnabled = true;
+
     /// <summary>Configured transport name, for display only.</summary>
     public string Transport { get; }
 

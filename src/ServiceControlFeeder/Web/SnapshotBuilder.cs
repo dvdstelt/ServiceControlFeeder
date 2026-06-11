@@ -54,7 +54,7 @@ public static class SnapshotBuilder
         var f = flood.Status;
         var floodDto = new FloodDto(f.Active, f.Kind, f.Endpoint, f.Sent, f.Target);
 
-        return new SnapshotDto(state.Running, state.Transport, totals, endpoints, floodDto);
+        return new SnapshotDto(state.Running, state.MonitoringEnabled, state.Transport, totals, endpoints, floodDto);
     }
 }
 

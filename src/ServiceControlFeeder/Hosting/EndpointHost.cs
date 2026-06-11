@@ -116,10 +116,52 @@ public sealed class EndpointHost(
         }
     }
 
+    /// <summary>
+    /// Turns metric reporting on or off across all endpoints. Because metrics is a
+    /// startup-time feature, this restarts each instance with the new setting;
+    /// instance counts are preserved.
+    /// </summary>
+    public async Task SetMonitoringEnabled(bool enabled, CancellationToken cancellationToken = default)
+    {
+        await scaleLock.WaitAsync(cancellationToken);
+        try
+        {
+            if (state.MonitoringEnabled == enabled)
+            {
+                return;
+            }
+
+            state.MonitoringEnabled = enabled;
+            logger.LogInformation("{Action} monitoring; restarting endpoints", enabled ? "Enabling" : "Disabling");
+
+            foreach (var (name, list) in instances)
+            {
+                state.TryGet(name, out var ep);
+                var count = list.Count;
+
+                foreach (var instance in list)
+                {
+                    await instance.Stop(cancellationToken);
+                }
+
+                list.Clear();
+                for (var i = 0; i < count; i++)
+                {
+                    list.Add(await StartInstance(ep!, i));
+                }
+            }
+        }
+        finally
+        {
+            scaleLock.Release();
+        }
+    }
+
     Task<IEndpointInstance> StartInstance(EndpointSettings ep, int instanceIndex)
     {
         var configuration = FeederEndpointBuilder.BuildProcessing(
-            ep.Name, ep.Role, config, state, stats, directory, enableMetrics: true, instanceIndex);
+            ep.Name, ep.Role, config, state, stats, directory,
+            enableMetrics: state.MonitoringEnabled, instanceIndex);
         return Endpoint.Start(configuration);
     }
 

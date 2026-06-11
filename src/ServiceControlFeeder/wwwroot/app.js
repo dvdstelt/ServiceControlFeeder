@@ -3,6 +3,8 @@
 const $ = (id) => document.getElementById(id);
 
 let running = false;
+let monitoringEnabled = true;
+let monitorPending = false;
 let endpointCards = new Map();   // name -> { el, inputs }
 let floodEndpointsKnown = "";
 
@@ -63,6 +65,27 @@ function setRunning(value) {
   btn.classList.toggle("running", value);
   btn.classList.toggle("stopped", !value);
   $("stoppedBanner").classList.toggle("hidden", value);
+}
+
+$("monitorToggle").addEventListener("click", async () => {
+  if (monitorPending) return;
+  monitorPending = true;
+  const target = !monitoringEnabled;
+  const btn = $("monitorToggle");
+  btn.disabled = true;
+  btn.textContent = "Monitoring: …";
+  await post("/api/monitoring", { enabled: target });
+  monitorPending = false;
+  btn.disabled = false;
+});
+
+function setMonitoring(value) {
+  monitoringEnabled = value;
+  if (monitorPending) return; // a restart is in flight; leave the pending label
+  const btn = $("monitorToggle");
+  btn.textContent = value ? "Monitoring: on" : "Monitoring: off";
+  btn.classList.toggle("mon-on", value);
+  btn.classList.toggle("mon-off", !value);
 }
 
 // ---- endpoint cards ----
@@ -219,6 +242,7 @@ function syncFloodEndpoints(endpoints) {
 // ---- render snapshot ----
 function render(snap) {
   setRunning(snap.running);
+  setMonitoring(snap.monitoringEnabled);
   $("transportBadge").textContent = snap.transport;
 
   $("sentRate").textContent = snap.totals.sentRate.toFixed(0);
