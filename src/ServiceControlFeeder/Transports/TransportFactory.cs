@@ -44,9 +44,32 @@ public static class TransportFactory
         // discovery, which throws when no .sln is found (this repo has none).
         var directory = string.IsNullOrWhiteSpace(cfg.StorageDirectory)
             ? Path.Combine(Environment.CurrentDirectory, ".learningtransport")
-            : Path.GetFullPath(cfg.StorageDirectory);
+            : Path.GetFullPath(ExpandHomeAndEnvironment(cfg.StorageDirectory));
 
         return new LearningTransport { StorageDirectory = directory };
+    }
+
+    /// <summary>
+    /// .NET treats "~" as a literal folder name; expand it (and %VAR% style
+    /// environment variables) so paths like "~/.servicecontrol-dev" land in the
+    /// user's home directory instead of a folder called "~" next to the binary.
+    /// </summary>
+    static string ExpandHomeAndEnvironment(string path)
+    {
+        path = Environment.ExpandEnvironmentVariables(path);
+
+        if (path == "~")
+        {
+            return Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        }
+
+        if (path.StartsWith("~/", StringComparison.Ordinal) ||
+            path.StartsWith(@"~\", StringComparison.Ordinal))
+        {
+            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), path[2..]);
+        }
+
+        return path;
     }
 
     static RabbitMQTransport CreateRabbitMq(RabbitMqConfig cfg)
