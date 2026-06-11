@@ -8,5 +8,6 @@ public enum TransportKind
     AzureServiceBus,
     AmazonSQS,
     AzureStorageQueues,
-    IBMMQ
+    IBMMQ,
+    LearningTransport
 }

@@ -30,6 +30,7 @@ public sealed class FeederConfig
     public ConnectionStringConfig AzureStorageQueues { get; set; } = new();
     public AmazonSqsConfig AmazonSqs { get; set; } = new();
     public IbmMqConfig IbmMq { get; set; } = new();
+    public LearningTransportConfig Learning { get; set; } = new();
 
     public List<EndpointConfig> Endpoints { get; set; } = new();
 }
@@ -84,6 +85,16 @@ public sealed class AmazonSqsConfig
 {
     /// <summary>Optional prefix so feeder queues don't collide with real ones.</summary>
     public string QueueNamePrefix { get; set; } = "";
+}
+
+public sealed class LearningTransportConfig
+{
+    /// <summary>
+    /// Folder where the learning transport stores its message files (one
+    /// subfolder per queue). Empty defaults to ".learningtransport" under the
+    /// current working directory.
+    /// </summary>
+    public string StorageDirectory { get; set; } = "";
 }
 
 public sealed class IbmMqConfig

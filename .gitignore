@@ -19,6 +19,9 @@ appsettings.local.json
 ## Tooling artifacts
 .claude/*.lock
 
+## Learning transport message store
+.learningtransport/
+
 ## OS
 .DS_Store
 Thumbs.db

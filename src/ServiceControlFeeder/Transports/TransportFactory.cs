@@ -33,8 +33,20 @@ public static class TransportFactory
             TransportKind.AmazonSQS => CreateAmazonSqs(cfg.AmazonSqs),
             TransportKind.AzureStorageQueues => CreateAzureStorageQueues(cfg.AzureStorageQueues),
             TransportKind.IBMMQ => CreateIbmMq(cfg.IbmMq),
+            TransportKind.LearningTransport => CreateLearning(cfg.Learning),
             _ => throw new InvalidOperationException($"Transport '{kind}' is not supported.")
         };
+    }
+
+    static LearningTransport CreateLearning(LearningTransportConfig cfg)
+    {
+        // An explicit default beats the transport's own solution-directory
+        // discovery, which throws when no .sln is found (this repo has none).
+        var directory = string.IsNullOrWhiteSpace(cfg.StorageDirectory)
+            ? Path.Combine(Environment.CurrentDirectory, ".learningtransport")
+            : Path.GetFullPath(cfg.StorageDirectory);
+
+        return new LearningTransport { StorageDirectory = directory };
     }
 
     static RabbitMQTransport CreateRabbitMq(RabbitMqConfig cfg)

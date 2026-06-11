@@ -49,8 +49,22 @@ under the `Feeder` section. Any value can be overridden with environment variabl
 ### Transport
 
 `Feeder:Transport` selects one of: `RabbitMQ` (default), `SqlServer`, `AzureServiceBus`, `AmazonSQS`,
-`AzureStorageQueues`, `IBMMQ`. Each has its own connection block; only the selected one needs to be
-filled in. For IBM MQ:
+`AzureStorageQueues`, `IBMMQ`, `LearningTransport`. Each has its own connection block; only the
+selected one needs to be filled in.
+
+`LearningTransport` needs no broker at all — messages are exchanged through files on disk, useful for
+trying the feeder (or a file-based ServiceControl setup) without infrastructure:
+
+```json
+"Learning": {
+  "StorageDirectory": "C:\\temp\\feeder-messages"
+}
+```
+
+Leave `StorageDirectory` empty to default to `.learningtransport` under the working directory. Note
+that ServiceControl must point at the same folder to ingest what the feeder produces.
+
+For IBM MQ:
 
 ```json
 "IbmMq": {
