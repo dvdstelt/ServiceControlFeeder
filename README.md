@@ -132,13 +132,12 @@ Defaults match a standard install:
 "Queues": {
   "Audit": "audit",
   "Error": "error",
-  "Monitoring": "Particular.Monitoring",
-  "ServiceControl": "Particular.ServiceControl"
+  "Monitoring": "Particular.Monitoring"
 }
 ```
 
-`ServiceControl` is the main (error) instance's input queue; the saga audit plugin sends saga state
-updates there.
+Saga state updates go to the `Audit` queue (the audit instance ingests them) — modern ServiceControl
+warns if they arrive in its main queue instead.
 
 ### License
 

@@ -59,9 +59,10 @@ public static class FeederEndpointBuilder
 
         if (role == EndpointRole.Sales)
         {
-            // Reports saga state changes to the main ServiceControl instance so the
-            // saga view lights up in ServicePulse / ServiceInsight.
-            endpointConfiguration.AuditSagaStateChanges(config.Queues.ServiceControl);
+            // Saga state changes go to the audit queue (where the audit instance
+            // ingests them), not the main ServiceControl queue. Modern ServiceControl
+            // warns and re-forwards if these land in the ServiceControl queue instead.
+            endpointConfiguration.AuditSagaStateChanges(config.Queues.Audit);
         }
 
         var scanner = endpointConfiguration.AssemblyScanner();

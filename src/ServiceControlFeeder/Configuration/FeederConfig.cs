@@ -40,9 +40,6 @@ public sealed class QueuesConfig
     public string Audit { get; set; } = "audit";
     public string Error { get; set; } = "error";
     public string Monitoring { get; set; } = "Particular.Monitoring";
-
-    /// <summary>The main ServiceControl (error instance) input queue; receives saga audit data.</summary>
-    public string ServiceControl { get; set; } = "Particular.ServiceControl";
 }
 
 public sealed class LicenseConfig
