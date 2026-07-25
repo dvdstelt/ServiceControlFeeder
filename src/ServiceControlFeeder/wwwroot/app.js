@@ -209,7 +209,8 @@ $("floodStart").addEventListener("click", async () => {
     kind: $("floodKind").value,
     endpoint: $("floodEndpoint").value,
     count: parseInt($("floodCount").value, 10) || 0,
-    rate: parseInt($("floodRate").value, 10) || 0
+    rate: parseInt($("floodRate").value, 10) || 0,
+    direct: $("floodDirect").checked
   };
   const res = await post("/api/flood", body);
   if (!res.ok) {
@@ -219,12 +220,13 @@ $("floodStart").addEventListener("click", async () => {
 });
 
 function renderFlood(f) {
+  const how = f.direct ? " (direct to queue)" : "";
   if (f.active) {
     const pct = f.target > 0 ? Math.round((f.sent / f.target) * 100) : 0;
-    $("floodStatus").textContent = `Flooding ${f.kind} → ${f.endpoint}: ${f.sent.toLocaleString()} / ${f.target.toLocaleString()} (${pct}%)`;
+    $("floodStatus").textContent = `Flooding ${f.kind} → ${f.endpoint}${how}: ${f.sent.toLocaleString()} / ${f.target.toLocaleString()} (${pct}%)`;
     $("floodBar").style.width = pct + "%";
   } else if (f.target > 0) {
-    $("floodStatus").textContent = `Last flood: ${f.sent.toLocaleString()} ${f.kind} message(s) to ${f.endpoint}.`;
+    $("floodStatus").textContent = `Last flood: ${f.sent.toLocaleString()} ${f.kind} message(s) to ${f.endpoint}${how}.`;
     $("floodBar").style.width = "100%";
   }
 }

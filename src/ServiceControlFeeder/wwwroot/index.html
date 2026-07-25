@@ -74,8 +74,12 @@
         <label>Rate /sec (0 = max)
           <input type="number" id="floodRate" value="0" min="0" />
         </label>
+        <label class="flood-direct">Direct to queue
+          <input type="checkbox" id="floodDirect" />
+        </label>
         <button id="floodStart" class="btn btn-flood">Start flood</button>
       </div>
+      <p class="hint" id="floodDirectHint">Direct writes the messages straight to the audit or error queue with the headers ServiceControl expects, skipping the endpoints. Far faster for large counts, but nothing is really processed, so no monitoring data is produced.</p>
       <div class="flood-status" id="floodStatus">Idle</div>
       <div class="progress"><div class="progress-bar" id="floodBar"></div></div>
     </section>

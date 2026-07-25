@@ -1,5 +1,6 @@
 using NServiceBus;
 using ServiceControlFeeder.Configuration;
+using ServiceControlFeeder.Direct;
 using ServiceControlFeeder.Endpoints;
 using ServiceControlFeeder.Hosting;
 using ServiceControlFeeder.Messages;
@@ -19,6 +20,11 @@ public static class FloodRunner
 
     public static async Task<int> RunAsync(FeederConfig config, FloodOptions options, CancellationToken cancellationToken)
     {
+        if (options.Direct)
+        {
+            return await RunDirectAsync(config, options, cancellationToken);
+        }
+
         if (options.Concurrency is > 0)
         {
             config.MaxConcurrency = options.Concurrency.Value;
@@ -55,6 +61,43 @@ public static class FloodRunner
 
         var c = stats.For(LogicalName).Snapshot();
         Console.WriteLine($"Done in {sw.Elapsed.TotalSeconds:n1}s. Processed: {c.Processed:n0}, Failed: {c.Failed:n0}.");
+        return 0;
+    }
+
+    /// <summary>
+    /// --direct: no endpoints, no processing. The messages are assembled with the headers
+    /// ServiceControl expects and written straight to the audit or error queue, so the
+    /// only limit is how fast the broker accepts them.
+    /// </summary>
+    static async Task<int> RunDirectAsync(FeederConfig config, FloodOptions options, CancellationToken cancellationToken)
+    {
+        Console.WriteLine($"Flood mode (direct to {(options.Kind == "error" ? config.Queues.Error : config.Queues.Audit)}): " +
+                          $"{options.Count:n0} {options.Kind} message(s) via {config.Transport} " +
+                          $"(rate: {(options.Rate > 0 ? options.Rate + "/s" : "unbounded")})");
+
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        var lastReport = 0;
+
+        await using var writer = await DirectQueueWriter.CreateAsync(config, cancellationToken);
+
+        var written = await writer.WriteAsync(new DirectWriteOptions
+        {
+            IsError = options.Kind == "error",
+            ProcessingQueue = config.EndpointPrefix + LogicalName,
+            OriginatingQueue = config.EndpointPrefix + "FloodGenerator",
+            Count = options.Count,
+            RatePerSecond = options.Rate
+        }, progress =>
+        {
+            if (progress - lastReport >= Math.Max(1, options.Count / 20))
+            {
+                Console.WriteLine($"  written {progress:n0}/{options.Count:n0}");
+                lastReport = progress;
+            }
+        }, cancellationToken);
+
+        Console.WriteLine($"Done in {sw.Elapsed.TotalSeconds:n1}s. Written: {written:n0} " +
+                          $"({written / Math.Max(0.001, sw.Elapsed.TotalSeconds):n0}/s).");
         return 0;
     }
 

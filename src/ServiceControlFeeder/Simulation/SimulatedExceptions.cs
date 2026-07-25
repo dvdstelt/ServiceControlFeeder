@@ -16,8 +16,14 @@ public sealed class DatabaseDeadlockException(string message) : Exception(messag
 
 public static class SimulatedExceptions
 {
-    /// <summary>Throws one of the simulated exception types, picked at random.</summary>
-    public static Exception CreateRandom(string endpointName) => Random.Shared.Next(5) switch
+    /// <summary>Number of distinct simulated failures, i.e. the number of ServicePulse groups.</summary>
+    public const int Count = 5;
+
+    /// <summary>Returns one of the simulated exception types, picked at random.</summary>
+    public static Exception CreateRandom(string endpointName) => Create(Random.Shared.Next(Count), endpointName);
+
+    /// <summary>Returns the simulated exception with the given index (0..<see cref="Count"/>-1).</summary>
+    public static Exception Create(int index, string endpointName) => index switch
     {
         0 => new PaymentDeclinedException($"Payment was declined by the payment provider while '{endpointName}' was processing the order."),
         1 => new InventoryShortageException($"Insufficient inventory available; '{endpointName}' could not reserve the requested items."),
