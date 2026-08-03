@@ -50,11 +50,11 @@ public static class ApiEndpoints
         app.MapGet("/api/flood", (FloodCoordinator flood) =>
         {
             var s = flood.Status;
-            return Results.Ok(new FloodDto(s.Active, s.Kind, s.Endpoint, s.Sent, s.Target));
+            return Results.Ok(new FloodDto(s.Active, s.Kind, s.Endpoint, s.Sent, s.Target, s.Direct));
         });
 
         app.MapPost("/api/flood", (FloodRequestDto dto, FloodCoordinator flood) =>
-            flood.TryStart(dto.Kind, dto.Count, dto.Rate, dto.Endpoint, out var error)
+            flood.TryStart(dto.Kind, dto.Count, dto.Rate, dto.Endpoint, dto.Direct, out var error)
                 ? Results.Ok()
                 : Results.BadRequest(new { error }));
     }

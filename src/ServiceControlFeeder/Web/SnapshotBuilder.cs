@@ -52,7 +52,7 @@ public static class SnapshotBuilder
             totalSentRate, totalProcessedRate, totalFailedRate);
 
         var f = flood.Status;
-        var floodDto = new FloodDto(f.Active, f.Kind, f.Endpoint, f.Sent, f.Target);
+        var floodDto = new FloodDto(f.Active, f.Kind, f.Endpoint, f.Sent, f.Target, f.Direct);
 
         return new SnapshotDto(state.Running, state.MonitoringEnabled, state.Transport, totals, endpoints, floodDto);
     }

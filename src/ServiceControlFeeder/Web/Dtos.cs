@@ -25,7 +25,7 @@ public sealed record EndpointDto(
     long Sent, long Processed, long Failed,
     double ProcessedRate, double FailedRate);
 
-public sealed record FloodDto(bool Active, string Kind, string Endpoint, int Sent, int Target);
+public sealed record FloodDto(bool Active, string Kind, string Endpoint, int Sent, int Target, bool Direct);
 
 /// <summary>Inbound payload to update one endpoint's knobs. All fields optional.</summary>
 public sealed class EndpointUpdateDto
@@ -59,4 +59,10 @@ public sealed class FloodRequestDto
     public int Count { get; set; } = 10000;
     public int Rate { get; set; }
     public string? Endpoint { get; set; }
+
+    /// <summary>
+    /// When true the messages are written straight to the audit or error queue instead
+    /// of being routed through the endpoint. Much faster, but nothing is processed.
+    /// </summary>
+    public bool Direct { get; set; }
 }

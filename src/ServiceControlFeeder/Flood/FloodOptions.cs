@@ -8,6 +8,13 @@ public sealed class FloodOptions
     public int Rate { get; init; }             // messages/sec, 0 = unbounded
     public int? Concurrency { get; init; }      // processing concurrency override
 
+    /// <summary>
+    /// --direct writes the messages straight to the audit or error queue instead of
+    /// routing them through an endpoint. No endpoints are started and nothing is
+    /// processed, so a large count completes in a fraction of the time.
+    /// </summary>
+    public bool Direct { get; init; }
+
     /// <summary>Returns null when the args do not request flood mode.</summary>
     public static FloodOptions? Parse(string[] args)
     {
@@ -28,7 +35,8 @@ public sealed class FloodOptions
             Kind = kind,
             Count = GetInt(args, "--count") ?? 100_000,
             Rate = GetInt(args, "--rate") ?? 0,
-            Concurrency = GetInt(args, "--concurrency")
+            Concurrency = GetInt(args, "--concurrency"),
+            Direct = args.Any(a => a.Equals("--direct", StringComparison.OrdinalIgnoreCase))
         };
     }
 

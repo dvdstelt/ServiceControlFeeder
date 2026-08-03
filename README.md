@@ -36,7 +36,8 @@ failures, and real processing/critical-time metrics. Switching transports is a c
   ServiceControl. Turn this off to silence that traffic entirely (it restarts the endpoints, since
   metrics is a startup-time feature). It is independent of the Start/Stop feed button.
 - A **flood** mode (from the dashboard or the command line) that blasts one endpoint with a burst of
-  audit or error messages.
+  audit or error messages, optionally writing them **straight to the audit/error queue** so a run of
+  100.000 messages does not have to travel through the endpoints first.
 
 ## Requirements
 
@@ -203,6 +204,9 @@ dotnet run -- --flood error --count 50000 --rate 500
 
 # Raise processing concurrency for higher drain throughput
 dotnet run -- --flood error --count 100000 --concurrency 32
+
+# Skip the endpoints entirely: write the 100k messages straight to the audit queue
+dotnet run -- --flood audit --count 100000 --direct
 ```
 
 | Flag            | Meaning                                              | Default |
@@ -211,10 +215,35 @@ dotnet run -- --flood error --count 100000 --concurrency 32
 | `--count <n>`   | number of messages                                   | 100000  |
 | `--rate <n>`    | messages/second, `0` = unbounded                     | 0       |
 | `--concurrency` | processing concurrency for the flood endpoint        | config  |
+| `--direct`      | write straight to the audit/error queue (see below)  | off     |
 
 Flood mode stands up a single dedicated endpoint, sends the burst, waits for it to drain into
 ServiceControl's audit/error queue, prints a summary, and exits. The dashboard also has a flood panel
 that runs on top of the continuous feed.
+
+### Direct to queue
+
+A normal flood costs a send, a receive, a handler invocation and an audit send per message, all bounded
+by endpoint concurrency, so a run of 100.000 messages takes a while. **Direct** mode (the `--direct`
+flag, or the *Direct to queue* checkbox in the dashboard's flood panel) skips the endpoints: it
+assembles each message with the headers ServiceControl expects from a real endpoint (processing
+endpoint and machine, processing started/ended, time sent, conversation id, and for errors the failed
+queue, time of failure and exception info) and writes it straight to the audit or error queue in
+batches, through the raw transport dispatcher. One queue write per message, so the only limit is how
+fast the broker accepts them.
+
+The messages are indistinguishable from endpoint-produced ones as far as ServiceControl is concerned:
+they show up as processed or failed messages for the selected endpoint, with a real body and a real
+processing time, and a failed message retried from ServicePulse goes to that endpoint's actual queue.
+
+What direct mode does *not* do, by design:
+
+- nothing is really processed, so no endpoint activity and no **monitoring** data is produced,
+- the processing time is written into the headers rather than actually spent,
+- the dashboard counts them as sent, never as processed.
+
+Use direct mode to fill ServiceControl with data quickly; use the normal flood when the endpoints
+themselves, or the monitoring instance, are part of what you want to exercise.
 
 ## How the metrics are driven
 

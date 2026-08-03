@@ -1,5 +1,8 @@
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using NServiceBus;
+using ServiceControlFeeder.Configuration;
+using ServiceControlFeeder.Direct;
 using ServiceControlFeeder.Messages;
 using ServiceControlFeeder.Simulation;
 
@@ -13,8 +16,11 @@ public sealed class FloodCoordinator(
     EndpointHost host,
     SimulationState state,
     Stats stats,
+    IOptions<FeederConfig> options,
     ILogger<FloodCoordinator> logger)
 {
+    readonly FeederConfig config = options.Value;
+
     readonly object gate = new();
     Task? current;
     FloodStatus status = FloodStatus.Idle;
@@ -23,7 +29,7 @@ public sealed class FloodCoordinator(
     // display only, so a brief torn read is harmless. The gate guards start/stop races.
     public FloodStatus Status => status;
 
-    public bool TryStart(string kind, int count, int ratePerSecond, string? endpoint, out string error)
+    public bool TryStart(string kind, int count, int ratePerSecond, string? endpoint, bool direct, out string error)
     {
         error = "";
         var isError = kind.Equals("error", StringComparison.OrdinalIgnoreCase);
@@ -54,8 +60,10 @@ public sealed class FloodCoordinator(
                 return false;
             }
 
-            status = new FloodStatus(true, isError ? "error" : "audit", target, 0, count);
-            current = Task.Run(() => RunAsync(isError, count, ratePerSecond, target));
+            status = new FloodStatus(true, isError ? "error" : "audit", target, 0, count, direct);
+            current = Task.Run(() => direct
+                ? RunDirectAsync(isError, count, ratePerSecond, target)
+                : RunAsync(isError, count, ratePerSecond, target));
         }
 
         return true;
@@ -69,6 +77,61 @@ public sealed class FloodCoordinator(
         }
 
         return state.Endpoints.FirstOrDefault()?.Name;
+    }
+
+    /// <summary>
+    /// Writes the messages straight to the audit or error queue instead of routing them
+    /// through the endpoint. Nothing is processed, so this is bounded by how fast the
+    /// broker accepts writes rather than by endpoint concurrency.
+    /// </summary>
+    async Task RunDirectAsync(bool isError, int count, int ratePerSecond, string endpoint)
+    {
+        var kind = isError ? "error" : "audit";
+        logger.LogInformation("Direct flood started: {Count} {Kind} message(s) written as {Endpoint}",
+            count, kind, endpoint);
+
+        state.TryGet(endpoint, out var settings);
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        var written = 0;
+
+        try
+        {
+            await using var writer = await DirectQueueWriter.CreateAsync(config);
+
+            written = await writer.WriteAsync(new DirectWriteOptions
+            {
+                IsError = isError,
+                ProcessingQueue = host.QueueFor(endpoint),
+                OriginatingQueue = host.QueueFor("Generator"),
+                Count = count,
+                RatePerSecond = ratePerSecond,
+                Role = settings?.Role ?? Endpoints.EndpointRole.Generic,
+                ProcessingTimeMs = settings?.ProcessingTimeMs ?? 50,
+                ProcessingJitterMs = settings?.ProcessingJitterMs ?? 25,
+                CriticalTimeMs = settings?.CriticalTimeMs ?? 0
+            }, progress =>
+            {
+                // Counted as sent, never as processed: no endpoint ran.
+                while (written < progress)
+                {
+                    stats.RecordSent(Stats.FloodBucket);
+                    written++;
+                }
+
+                status = new FloodStatus(true, kind, endpoint, progress, count, true);
+            });
+
+            logger.LogInformation("Direct flood finished: {Written} message(s) in {Elapsed:n1}s",
+                written, sw.Elapsed.TotalSeconds);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Direct flood failed after {Written} message(s)", written);
+        }
+        finally
+        {
+            status = new FloodStatus(false, kind, endpoint, written, count, true);
+        }
     }
 
     async Task RunAsync(bool isError, int count, int ratePerSecond, string endpoint)
@@ -97,7 +160,7 @@ public sealed class FloodCoordinator(
                 await host.Sender.Send(MessageFactory.CreateFor(role, Random.Shared), options);
                 sent++;
                 stats.RecordSent(Stats.FloodBucket);
-                status = new FloodStatus(true, isError ? "error" : "audit", endpoint, sent, count);
+                status = new FloodStatus(true, isError ? "error" : "audit", endpoint, sent, count, false);
 
                 if (ratePerSecond > 0)
                 {
@@ -118,12 +181,12 @@ public sealed class FloodCoordinator(
         }
         finally
         {
-            status = new FloodStatus(false, isError ? "error" : "audit", endpoint, sent, count);
+            status = new FloodStatus(false, isError ? "error" : "audit", endpoint, sent, count, false);
         }
     }
 }
 
-public readonly record struct FloodStatus(bool Active, string Kind, string Endpoint, int Sent, int Target)
+public readonly record struct FloodStatus(bool Active, string Kind, string Endpoint, int Sent, int Target, bool Direct)
 {
-    public static FloodStatus Idle => new(false, "", "", 0, 0);
+    public static FloodStatus Idle => new(false, "", "", 0, 0, false);
 }
